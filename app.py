@@ -34,28 +34,51 @@ def submit():
     name = request.form.get('name', '')
     sleep_hours = request.form.get('sleep_hours', '')
     water_glasses = request.form.get('water_glasses', '')
-    
+    age = request.form.get("age", "")
+    activity_level = request.form.get("activity_level", "")
+
 
     # Store it
     user_data['name'] = name
     user_data['sleep_hours'] = sleep_hours
     user_data['water_glasses'] = water_glasses
+    user_data["age"] = age
+    user_data["activity_level"] = activity_level
+
     # Generate feedback
     try:
         hours = float(sleep_hours)
-        if hours < 7:
-            user_data['feedback'] = "⚠️ Try to get more sleep!"
-        else:
-            user_data['feedback'] = "✅ Great sleep!"
+
+        if hours < 5:
+            user_data["feedback"] = "😴 Very low sleep — try to rest more tonight."
+        elif hours < 7:   # 5–6.9
+            user_data["feedback"] = "⚠️ A bit low — aim for 7+ hours if you can."
+        elif hours <= 9:  # 7–9
+            user_data["feedback"] = "✅ Great sleep range!"
+        else:             # > 9
+            user_data["feedback"] = "🛌 Plenty of sleep — nice recovery!"
     except ValueError:
         user_data['feedback'] = "Please enter valid hours."
     
     try:
         water = float(water_glasses)
-        if water < 8:
-            user_data['water_feedback'] = "💧 Try to drink more water!"
+        age_num = int(age)
+        # baseline target
+        target = 8
+        # activity adjustment
+        if activity_level == "medium":
+            target += 1
+        elif activity_level == "high":
+            target += 2
+
+        # age adjustment 
+        if age_num >= 60:
+            target += 1
+
+        if water < target:
+            user_data["water_feedback"] = f"💧 Try to drink a bit more water (target: {target})."
         else:
-            user_data['water_feedback'] = "💦 Great hydration!"
+            user_data["water_feedback"] = f"💦 Great hydration! (target: {target})"
     except ValueError:
         user_data['water_feedback'] = "Please enter valid water amount."
 
