@@ -1,44 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Health Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <div class="container">
-        <header>
-            <h1> Simple Health Dashboard</h1>
-            <p class="subtitle">Track your daily wellness</p>
-        </header>
-
-        <!-- Time & Weekend Info -->
-        <div class="info-section">
-            <div class="info-card">
-                <h2>Current Time</h2>
-                <p>{{ time }}</p>
-            </div>
-            
-            <div class="info-card">
-                <h2>Weekend Countdown</h2>
-                {% if days_to_weekend == 0 %}
-                    <p class="big-text">🎉</p>
-                    <p>It's the weekend!</p>
-                {% else %}
-                    <p class="big-text">{{ days_to_weekend }}</p>
-                    <p>days until weekend</p>
-                {% endif %}
-            </div>
+<section class="form-section">
+    <h2>Log Your Daily Health</h2>
+    <form action="/submit" method="POST" class="health-form">
+        <div class="form-group">
+            <label for="name">Your Name:</label>
+            <input type="text" id="name" name="name" value="{{ user_data.name or '' }}" required>
         </div>
 
-        <!-- TODO: Add form section here (see LAB_GUIDE.md Part 2) -->
+        <div class="form-group">
+            <label for="sleep_hours">Hours of Sleep:</label>
+            <input type="number" id="sleep_hours" name="sleep_hours" step="0.5" value="{{ user_data.sleep_hours or '' }}" required>
+        </div>
 
-        <!-- TODO: Add feedback section here (see LAB_GUIDE.md Part 4) -->
+        <div class="form-group">
+            <label for="water_glasses">Glasses of Water:</label>
+            <input type="number" id="water_glasses" name="water_glasses" value="{{ user_data.water_glasses or '' }}" required>
+        </div>
 
-        <footer>
-            <p>Built with Flask • CS 584 • Spring 2026</p>
-        </footer>
+        <button type="submit" class="submit-btn">Update Dashboard</button>
+    </form>
+</section>
+
+{% if user_data.name %}
+<section class="feedback-section">
+    <div class="feedback-card">
+        <h2>Hello, {{ user_data.name }}! 👋</h2>
+        <div class="metric">
+            <p><strong>Sleep:</strong> {{ user_data.sleep_hours }} hrs — {{ user_data.sleep_feedback }}</p>
+        </div>
+        <div class="metric">
+            <p><strong>Water:</strong> {{ user_data.water_glasses }} glasses — {{ user_data.water_feedback }}</p>
+        </div>
     </div>
-</body>
-</html>
+</section>
+{% endif %}
